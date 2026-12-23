@@ -72,12 +72,22 @@
 <script>
   (function () {
     // Safe area (notch, home bar): measured here, applied by WebLauncher as canvas padding.
-    var probe = getComputedStyle(document.getElementById('safe-area-probe'));
-    var inset = function (side) { return Math.round(parseFloat(probe['padding' + side]) || 0); };
-    window.antiyoySafeArea = { top: inset('Top'), right: inset('Right'), bottom: inset('Bottom'), left: inset('Left') };
+    // Called right before the game starts: iOS can still report zeros while the page is loading.
     var canvas = document.getElementById('canvas');
-    canvas.style.left = window.antiyoySafeArea.left + 'px';
-    canvas.style.top = window.antiyoySafeArea.top + 'px';
+    window.measureSafeArea = function () {
+      var probe = getComputedStyle(document.getElementById('safe-area-probe'));
+      var inset = function (side) { return Math.round(parseFloat(probe['padding' + side]) || 0); };
+      var area = { top: inset('Top'), right: inset('Right'), bottom: inset('Bottom'), left: inset('Left') };
+      // A home-screen app fills the whole screen of an iPhone with a notch, so a zero there is wrong.
+      if (navigator.standalone && area.top === 0 && /iPhone/.test(navigator.userAgent) &&
+          screen.height >= 812 && innerHeight >= screen.height - 1) {
+        area.top = 54;
+        area.bottom = area.bottom || 20;
+      }
+      window.antiyoySafeArea = area;
+      canvas.style.left = area.left + 'px';
+      canvas.style.top = area.top + 'px';
+    };
 
     // Errors would otherwise just freeze the screen; there is no developer console on an iPhone.
     var shown = false;
@@ -137,7 +147,7 @@
 </script>
 <script src="teavm/app.js"></script>
 <script>
-  window.addEventListener('load', function () { main(); });
+  window.addEventListener('load', function () { measureSafeArea(); main(); });
 </script>
 </body>
 </html>
