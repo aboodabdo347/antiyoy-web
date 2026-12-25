@@ -1,6 +1,6 @@
 // Offline cache for the home-screen app. WebAssets fills in the version and the file list on every build.
 var PREFIX = 'antiyoy-web-';
-var CACHE = PREFIX + '0134e7253895dcd8';
+var CACHE = PREFIX + '40e53279853ab412';
 var FILES = ["apple-touch-icon.png",
   "assets/anim_circle_high_res.png",
   "assets/assets.txt",
