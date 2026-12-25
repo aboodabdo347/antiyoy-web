@@ -137,7 +137,8 @@
       (function registerWhenLoaded() {
         waited++;
         if (document.getElementById('progress').style.display === 'none' || waited > 60) {
-          navigator.serviceWorker.register('sw.js');
+          // Without it the game still runs, only not offline: try again at the next start.
+          navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn(e); });
         } else {
           setTimeout(registerWhenLoaded, 1000);
         }
